@@ -12,7 +12,7 @@ Zestaw wynikowy ogranicza zakres do **Top 10 rynków** pod względem łącznej l
 
 ## Technologie
 
-* **Google BigQuery (SQL)** — CTE (`WITH`), deduplikacja przed `LEFT JOIN`, `UNION ALL`, `DATE_ADD`, funkcje okienkowe (`SUM(SUM(...)) OVER`, `DENSE_RANK()`).
+* **Google BigQuery (SQL)** - CTE (`WITH`), deduplikacja przed `LEFT JOIN`, `UNION ALL`, `DATE_ADD`, funkcje okienkowe (`SUM(SUM(...)) OVER`, `DENSE_RANK()`).
 
 ## Wykorzystane tabele źródłowe
 
@@ -22,7 +22,7 @@ Zapytanie operuje na schemacie `DA`:
 | :--- | :--- |
 | `DA.account` | Atrybuty kont (`id`, `send_interval`, `is_verified`, `is_unsubscribed`). |
 | `DA.account_session` | Tabela mapująca łącząca konta z sesjami (`account_id`, `ga_session_id`). |
-| `DA.session` | Daty sesji użytkowników — najwcześniejsza sesja wyznacza datę utworzenia konta. |
+| `DA.session` | Daty sesji użytkowników - najwcześniejsza sesja wyznacza datę utworzenia konta. |
 | `DA.session_params` | Parametry sesji, w tym kraj użytkownika (`country`). |
 | `DA.email_sent` | Wysłane wiadomości (`id_message`, `id_account`, przesunięcie dniowe `sent_date`). |
 | `DA.email_open` | Zdarzenia otwarcia wiadomości (`id_message`). |
@@ -58,7 +58,7 @@ Zapytanie operuje na schemacie `DA`:
 
 ## Wyniki i kluczowe wnioski biznesowe
 
-W wyniku filtrowania Top 10 (uwzględniając remis **Chin** i **Niemiec** na 8. miejscu pod względem liczby kont — po **490** użytkowników) zestawienie objęło **11 rynków** o łącznej bazie **21 327 kont**:
+W wyniku filtrowania Top 10 (uwzględniając remis **Chin** i **Niemiec** na 8. miejscu pod względem liczby kont - po **490** użytkowników) zestawienie objęło **11 rynków** o łącznej bazie **21 327 kont**:
 
 | Kraj | Liczba kont | Udział w Top 11 | Ranking kont | Ranking wysyłek |
 | :--- | :---: | :---: | :---: | :---: |
@@ -75,7 +75,7 @@ W wyniku filtrowania Top 10 (uwzględniając remis **Chin** i **Niemiec** na 8. 
 | Singapore | 375 | 1,8% | 10 | 10 |
 
 1. **Silna koncentracja bazy w Top 3:** Stany Zjednoczone odpowiadają za **58,1%** wszystkich kont (**12 384**), a łącznie z Indiami (**2 687**; **12,6%**) i Kanadą (**2 067**; **9,7%**) pierwsze trzy rynki generują **80,4%** całej bazy (**17 138 kont**).
-2. **Wyższa intensywność komunikacji na rynkach azjatyckich:** Chiny remisują z Niemcami na **8. miejscu** pod względem liczby kont (**490**), ale awansują na **5. miejsce** w rankingu wysłanych wiadomości. Podobną zależność widać w Singapurze (**10.** w obu rankingach przy mniejszej liczbie kont niż we Włoszech — **375 vs 386**, gdzie Włochy spadają na **11. pozycję** w wysyłkach). Warto pogłębić analizę w kontekście wieku kohorty, ustawionego interwału wysyłki (`send_interval`) oraz poziomu wypisań (`is_unsubscribed`).
+2. **Wyższa intensywność komunikacji na rynkach azjatyckich:** Chiny remisują z Niemcami na **8. miejscu** pod względem liczby kont (**490**), ale awansują na **5. miejsce** w rankingu wysłanych wiadomości. Podobną zależność widać w Singapurze (**10.** w obu rankingach przy mniejszej liczbie kont niż we Włoszech - **375 vs 386**, gdzie Włochy spadają na **11. pozycję** w wysyłkach). Warto pogłębić analizę w kontekście wieku kohorty, ustawionego interwału wysyłki (`send_interval`) oraz poziomu wypisań (`is_unsubscribed`).
 3. **Priorytety optymalizacyjne:** Pozostałe osiem rynków (miejsca 4–10) stanowi niespełna **20%** kont, dlatego poprawa dostarczalności i konwersji e-mailowej na rynkach USA, Indii i Kanady da największy efekt wolumenowy.
 
 ## Założenia i kierunki rozwoju (środowisko produkcyjne)
@@ -83,7 +83,7 @@ W wyniku filtrowania Top 10 (uwzględniając remis **Chin** i **Niemiec** na 8. 
 Zapytanie w pełni realizuje cel analityczny na dostarczonym schemacie `DA`. Przy przenoszeniu logiki do produkcyjnej hurtowni danych (np. dbt) warto rozważyć trzy dodatkowe zabezpieczenia:
 
 * **Deterministyczny wybór kraju:** W przypadku kont logujących się z wielu państw zastąpienie `ANY_VALUE(sp.country)` pobraniem kraju z najwcześniejszej sesji (`ARRAY_AGG(sp.country ORDER BY s.date ASC LIMIT 1)[OFFSET(0)]`) zapewni 100% powtarzalność wyników między uruchomieniami.
-* **Obsługa kont bez sesji:** Weryfikacja biznesowa, czy w bazie istnieją konta bez powiązanego wpisu w `DA.account_session` — jeśli tak, przejście z `INNER JOIN` na `LEFT JOIN`.
+* **Obsługa kont bez sesji:** Weryfikacja biznesowa, czy w bazie istnieją konta bez powiązanego wpisu w `DA.account_session` - jeśli tak, przejście z `INNER JOIN` na `LEFT JOIN`.
 * **Standaryzacja pod code review / dbt:** Jawne nazwy kolumn w `GROUP BY` oraz testy jakości danych (m.in. unikalność klucza głównego i brak wartości `NULL`).
 
 
